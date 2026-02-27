@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+:root{--green:#39ff14;--mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;color:var(--green);font-family:var(--mono);overflow:hidden}
+.container{display:flex;gap:16px;padding:18px;height:100vh}
+.terminal{flex:1;background:rgba(0,0,0,0.85);border-radius:10px;padding:16px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.header{font-weight:700;font-size:18px;margin-bottom:8px}
+.console{flex:1;border-radius:8px;padding:12px;overflow:auto;border:1px solid rgba(57,255,20,0.04);position:relative}
+.input-row{display:flex;gap:8px;margin-top:12px}
+.input-row .prompt{min-width:48px}
+.input-row input{flex:1;background:transparent;border:1px solid rgba(57,255,20,0.12);padding:8px;border-radius:6px;color:var(--green)}
+.btn{background:transparent;border:1px solid var(--green);padding:8px 10px;border-radius:6px;color:var(--green);cursor:pointer}
+.sidebar{width:360px;background:rgba(0,0,0,0.75);border-radius:8px;padding:12px;border:1px solid rgba(57,255,20,0.04);overflow:auto}
+.ul{list-style:none;padding-left:0;margin-top:8px}
+.ul li{padding:8px 0;font-family:var(--mono)}
+.falling-layer{pointer-events:none;position:absolute;inset:0}
+.heart{position:absolute;font-size:20px}
+.scanline{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(57,255,20,0.03) 1px, transparent 1px);background-size:100% 18px;opacity:0.05}
+@media (max-width:980px){.container{flex-direction:column}.sidebar{width:100%;height:36vh}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="terminal">
+    <div class="header"></div>
+    <div class="console" id="console"></div>
+
+    <div class="input-row">
+      <div class="prompt">C:\></div>
+      <input id="cmdInput" placeholder="nhập lệnh..." autocomplete="off" />
+      <button class="btn" id="runBtn">RUN</button>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+
+    <div class="falling-layer" id="falling"></div>
+    <div class="scanline"></div>
+  </div>
+
+  <div class="sidebar">
+    <h3>Hướng dẫn (gõ chính xác một trong các lệnh)</h3>
+    <ul class="ul">
+      <li><code>chào anh bé</code></li>
+      <li><code>bé giận anh</code></li>
+      <li><code>Éo</code></li>
+      <li><code>Ừ</code></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// Behavior: console starts EMPTY and stays empty except for visual effects.
+const consoleEl = document.getElementById('console');
+const falling = document.getElementById('falling');
+const cmdInput = document.getElementById('cmdInput');
+let eoCount = 0;
+
+function createHeart(x,y,size=18,color){ const el=document.createElement('div'); el.className='heart'; el.style.left=x+'px'; el.style.top=y+'px'; el.style.fontSize=size+'px'; el.style.color=color||'hsl('+Math.random()*360+',100%,60%)'; el.textContent='❤'; falling.appendChild(el); const dx=(Math.random()-0.5)*800; el.animate([{transform:'translateY(0) translateX(0)',opacity:1},{transform:`translateY(${window.innerHeight+200}px) translateX(${dx}px)`,opacity:0}],{duration:3000+Math.random()*3000,easing:'linear'}).onfinish=()=>el.remove(); }
+function heartRain(n){ for(let i=0;i<n;i++){ setTimeout(()=>createHeart(Math.random()*window.innerWidth,-20,12+Math.random()*14), i*25); } }
+function balloonRise(){ const b=document.createElement('div'); b.className='heart'; b.style.left=(50+Math.random()*(window.innerWidth-100))+'px'; b.style.bottom='-40px'; b.textContent='🎈'; falling.appendChild(b); b.animate([{transform:'translateY(0)'},{transform:`translateY(-${window.innerHeight+200}px)`}],{duration:3000+Math.random()*1500,easing:'linear'}).onfinish=()=>{ for(let i=0;i<30;i++){ createHeart(parseInt(b.style.left)+Math.random()*60, 50,8); } b.remove(); }}
+
+function handle(cmd){
+  // Do NOT write any text into the console; only run visuals.
+  if(cmd === 'chào anh bé'){
+    heartRain(120);
+  } else if(cmd === 'bé giận anh'){
+    heartRain(220);
+  } else if(cmd === 'Éo'){
+    eoCount++;
+    heartRain(300);
+    if(eoCount===2) balloonRise();
+    if(eoCount>=3){ /* do nothing visible in console */ }
+  } else if(cmd === 'Ừ'){
+    heartRain(400);
+    balloonRise();
+    eoCount = 0;
+  }
+}
+
+runBtn.addEventListener('click', ()=>{ handle(cmdInput.value.trim()); cmdInput.value=''; cmdInput.focus(); });
+cmdInput.addEventListener('keydown',(e)=>{ if(e.key === 'Enter'){ handle(cmdInput.value.trim()); cmdInput.value=''; }});
+clearBtn.addEventListener('click', ()=>{ /* keep console empty */ });
+
+// Ensure console starts empty
+consoleEl.innerHTML = '';
+cmdInput.focus();
+</script>
+</body>
+</html>
